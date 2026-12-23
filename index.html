@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A little surprise for you 🎁</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; overflow-x: hidden; text-align: center; color: #fff;
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+    background: linear-gradient(#141333, #3b2063 60%, #7a3b6e);
+  }
+  main { position: relative; z-index: 1; max-width: 520px; margin: auto; padding: 36px 16px 60px; }
+  h1 { font-size: 1.9rem; margin-bottom: 8px; }
+  #hint { min-height: 3em; opacity: .9; }
+  button { font: inherit; cursor: pointer; border: 0; }
+
+  /* Cake */
+  .cake { position: relative; width: 260px; height: 230px; margin: 30px auto 10px; }
+  .layer { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 14px 14px 8px 8px; }
+  .layer::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 22px; border-radius: 14px;
+    background: radial-gradient(circle at 12px 14px, #fff3f7 12px, transparent 13px) 0 0 / 26px 28px, #fff3f7;
+    background-clip: content-box, border-box;
+  }
+  .bottom { bottom: 10px; width: 240px; height: 80px; background: #e2718f; }
+  .top { bottom: 88px; width: 170px; height: 65px; background: #f39ab0; }
+  .plate { position: absolute; bottom: 0; width: 100%; height: 12px; border-radius: 50%; background: #ddd8ee; }
+  .candles { position: absolute; bottom: 150px; width: 100%; display: flex; justify-content: center; gap: 18px; }
+  .candle { width: 30px; height: 70px; background: transparent; position: relative; }
+  .candle::before {
+    content: ""; position: absolute; bottom: 0; left: 10px; width: 10px; height: 45px; border-radius: 3px;
+    background: repeating-linear-gradient(45deg, #ffd166 0 6px, #fff 6px 12px);
+  }
+  .candle::after {
+    content: ""; position: absolute; top: 4px; left: 8px; width: 14px; height: 22px;
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    background: #ffb703; box-shadow: 0 0 18px 6px #ffb70388;
+    animation: flicker .5s infinite alternate;
+  }
+  .candle.out::after { width: 6px; height: 6px; left: 12px; top: 18px; background: #bbb; box-shadow: none; opacity: .5; }
+  @keyframes flicker { to { transform: scale(.85, 1.1) rotate(4deg); } }
+
+  .cherry { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 26px; background: none; z-index: 2; }
+
+  /* Balloons */
+  #balloons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 20px; }
+  .balloon {
+    width: 70px; height: 86px; border-radius: 50%; font-size: 1.4rem; color: #fff;
+    animation: float 2.5s ease-in-out infinite alternate;
+  }
+  .balloon.popped { visibility: hidden; }
+  @keyframes float { to { transform: translateY(-12px); } }
+
+  #wishes p, #secret {
+    background: #ffffff22; border-radius: 12px; padding: 12px; margin-top: 10px;
+    animation: appear .5s;
+  }
+  @keyframes appear { from { opacity: 0; transform: scale(.6); } }
+
+  #gift { font-size: 5rem; background: none; margin-top: 24px; animation: shake 1.2s infinite; }
+  @keyframes shake { 10%,30% { transform: rotate(-10deg); } 20%,40% { transform: rotate(10deg); } 50% { transform: none; } }
+
+  #letter {
+    background: #fffaf0; color: #3a2a45; border-radius: 14px; padding: 24px; margin-top: 24px;
+    white-space: pre-line; line-height: 1.7; text-align: left; animation: appear .8s;
+  }
+  [hidden] { display: none !important; }
+
+  .confetti { position: fixed; top: -12px; width: 9px; height: 14px; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+  .star { position: fixed; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: twinkle 2s infinite alternate; }
+  @keyframes twinkle { to { opacity: .15; } }
+</style>
+</head>
+<body>
+
+<main>
+  <h1 id="title"></h1>
+  <p id="hint">Make a wish... then tap each candle to blow it out 🕯️</p>
+
+  <div class="cake">
+    <div class="candles" id="candles"></div>
+    <div class="layer top"></div>
+    <div class="layer bottom"></div>
+    <div class="plate"></div>
+  </div>
+  <button id="cherry" class="cherry" style="position:static;transform:none" aria-label="A suspicious cherry">🍒</button>
+  <p id="secret" hidden></p>
+
+  <div id="balloons" hidden></div>
+  <div id="wishes"></div>
+  <button id="gift" hidden aria-label="Open the gift">🎁</button>
+  <div id="letter" hidden></div>
+</main>
+
+<script>
+// ===== CHANGE ONLY THIS PART =====
+const CONFIG = {
+  friendName: "Friend",
+  wishes: [
+    "May this year be kind to you 🌸",
+    "May every goal you're chasing come closer ✨",
+    "May you laugh so much your stomach hurts 😂",
+    "May you always have good food and better company 🍕",
+    "I'm really glad you were born 💛"
+  ],
+  secretMessage: "You found the secret! You now owe me a treat 😄",
+  letter: `Dear friend,
+
+Happy birthday! I made this little page just for you.
+
+Thank you for being my friend. I hope your day is as lovely as you are to the people around you.
+
+From,
+Your friend`
+};
+// =================================
+
+const $ = id => document.getElementById(id);
+$("title").textContent = `Hey ${CONFIG.friendName}, something's waiting for you`;
+
+// Background stars
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement("div");
+  s.className = "star";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.top = Math.random() * 100 + "vh";
+  s.style.animationDelay = Math.random() * 2 + "s";
+  document.body.appendChild(s);
+}
+
+function confetti() {
+  const colors = ["#ff6b8b", "#ffd166", "#06d6a0", "#4cc9f0", "#c77dff"];
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 2 + Math.random() * 3 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5200);
+  }
+}
+
+// Step 1: candles
+let lit = 5;
+for (let i = 0; i < 5; i++) {
+  const c = document.createElement("button");
+  c.className = "candle";
+  c.setAttribute("aria-label", "Blow out candle");
+  c.onclick = () => {
+    if (c.classList.contains("out")) return;
+    c.classList.add("out");
+    if (--lit === 0) {
+      confetti();
+      $("title").textContent = `Happy Birthday, ${CONFIG.friendName}! 🎉`;
+      $("hint").textContent = "Your wishes are hiding in the balloons. Pop them all!";
+      $("balloons").hidden = false;
+    }
+  };
+  $("candles").appendChild(c);
+}
+
+// Step 2: balloons
+const balloonColors = ["#ef476f", "#f78c35", "#06a77d", "#3a86ff", "#9d4edd"];
+let left = CONFIG.wishes.length;
+CONFIG.wishes.forEach((wish, i) => {
+  const b = document.createElement("button");
+  b.className = "balloon";
+  b.textContent = "?";
+  b.style.background = balloonColors[i % balloonColors.length];
+  b.style.animationDelay = i * 0.3 + "s";
+  b.onclick = () => {
+    if (b.classList.contains("popped")) return;
+    b.classList.add("popped");
+    const p = document.createElement("p");
+    p.textContent = wish;
+    $("wishes").appendChild(p);
+    if (--left === 0) {
+      $("balloons").hidden = true;
+      $("hint").textContent = "One last thing... open your gift.";
+      $("gift").hidden = false;
+    }
+  };
+  $("balloons").appendChild(b);
+});
+
+// Step 3: gift
+$("gift").onclick = () => {
+  $("gift").hidden = true;
+  $("hint").textContent = "";
+  $("letter").textContent = CONFIG.letter;
+  $("letter").hidden = false;
+  $("letter").scrollIntoView({ behavior: "smooth" });
+  confetti();
+};
+
+// Secret: tap the cherry 3 times
+let taps = 0;
+$("cherry").onclick = () => {
+  if (++taps === 3) {
+    $("secret").textContent = CONFIG.secretMessage;
+    $("secret").hidden = false;
+  }
+};
+</script>
+</body>
+</html>
